@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useOrder } from "../OrderProvider";
 import { useRouter } from "next/navigation";
+import { hasAnalyticsConsent, hashPII } from "../utils/analytics";
 
 export default function CheckoutPage() {
   const [email, setEmail] = useState('');
@@ -16,7 +17,7 @@ export default function CheckoutPage() {
     country: '',
   });
   const [card, setCard] = useState('');
-  const { clearCart } = useCart();
+  const { cart, clearCart } = useCart();
   const { setLastOrder } = useOrder();
   const router = useRouter();
 
@@ -33,6 +34,39 @@ export default function CheckoutPage() {
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     const orderId = 'order_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+    // Check if user has given analytics consent
+    if (hasAnalyticsConsent()) {
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const pageUrl = window.location.href;
+
+      // Send checkout success analytics via API route (for secure endpoint)
+      // The secure endpoint expects specific fields according to CheckoutSuccessPayloadSchemaSecure
+      const analyticsPayload = {
+        event_type: 'checkout_success',
+        page_url: pageUrl,
+        order_id: orderId,
+        total: total,
+        email: email, // The backend should handle hashing if needed
+        address: {
+          line1: address.line1,
+          line2: address.street, // Using street as line2
+          city: address.city,
+          postcode: address.postcode,
+          country: address.country
+        }
+      };
+
+      // Send to API route (non-blocking)
+      fetch('/api/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(analyticsPayload)
+      }).catch(console.error);
+    } else {
+      console.log('Checkout analytics blocked: No user consent');
+    }
+
     // Simulate backend event
     setLastOrder({ order_id: orderId, email, address, card: card.slice(-4) });
     clearCart();

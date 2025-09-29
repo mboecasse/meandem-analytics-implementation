@@ -9,12 +9,27 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // Logic to forward the analytics event goes here
-    return NextResponse.json({});
+    const body = await req.json();
+
+    // Forward to secure analytics endpoint with authorization
+    const response = await fetch('http://localhost:4000/collect/secure', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': ANALYTICS_API_KEY
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Analytics endpoint returned ${response.status}`);
+    }
+
+    return NextResponse.json({ success: true });
   } catch (err) {
     return NextResponse.json({
       error: 'Failed to forward analytics event',
       details: err instanceof Error ? err.message : String(err),
-    });
+    }, { status: 500 });
   }
 }
