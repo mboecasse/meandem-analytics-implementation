@@ -40,3 +40,52 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 **/events/*.json
+
+# === gh-sync gitignore ===
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+*.der
+*.keystore
+*.jks
+*.mobileprovision
+id_rsa
+id_ed25519
+*service-account*.json
+*serviceaccount*.json
+firebase-adminsdk*.json
+*credentials*.json
+.aws/
+.ssh/
+secrets/
+# deps / build
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.next/
+dist/
+build/
+.cache/
+# large / binary
+*.rar
+*.zip
+*.tar.gz
+*.tgz
+*.7z
+*.mov
+*.mp4
+*.iso
+*.dmg
+# os
+.DS_Store
+Thumbs.db
